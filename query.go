@@ -101,6 +101,39 @@ func (query Query) HasOperators() bool {
 		query.TemplateReference != "")
 }
 
+func isColourFlag(arg string) bool {
+	return arg == COLOUR_KEYWORD || strings.HasPrefix(arg, COLOUR_KEYWORD+"=")
+}
+
+// A shell can pass the entire add expression as one argument to protect
+// parentheses and globs. Keep separately quoted fields in longer commands intact.
+func expandSingleAdd(args []string) []string {
+	add := false
+	summary := -1
+	for i, arg := range args {
+		lower := strings.ToLower(arg)
+		switch {
+		case lower == JSON_KEYWORD || isColourFlag(lower):
+			continue
+		case !add && lower == CMD_ADD:
+			add = true
+		case add && summary < 0 && strings.Contains(arg, " "):
+			summary = i
+		default:
+			return args
+		}
+	}
+	if summary < 0 {
+		return args
+	}
+
+	// Put display flags before a possible note separator. Split on the same
+	// separator ParseQuery joins with so repeated spaces survive in notes.
+	out := append([]string(nil), args[:summary]...)
+	out = append(out, args[summary+1:]...)
+	return append(out, strings.Split(args[summary], " ")...)
+}
+
 // ParseQuery parses the raw command line typed by the user.
 func ParseQuery(args ...string) Query {
 	var cmd string
@@ -138,7 +171,7 @@ func ParseQuery(args ...string) Query {
 
 	var dueDateSet bool
 
-	for _, item := range args {
+	for _, item := range expandSingleAdd(args) {
 		lcItem := strings.ToLower(item)
 
 		if notesModeActivated {
@@ -157,7 +190,7 @@ func ParseQuery(args ...string) Query {
 			continue
 		}
 
-		if lcItem == COLOUR_KEYWORD || strings.HasPrefix(lcItem, COLOUR_KEYWORD+"=") {
+		if isColourFlag(lcItem) {
 			COLOUR_ENABLED = parseColourFlag(lcItem)
 
 			continue

@@ -107,7 +107,7 @@ Usage: nib [id...] <cmd> [task summary/filter]
 
 Where [task summary] is text with tags/project/priority specified. Tags are
 specified with + (or - for filtering) eg: +work. The project is specified with
-a project:g prefix eg: project:nib -- no quotes. Priorities run from P3
+a project:g prefix eg: project:nib. Priorities run from P3
 (low), P2 (default) to P1 (high) and P0 (critical). Text can also be specified
 for a substring search of description and notes.
 
@@ -123,6 +123,9 @@ run "nib help <cmd>" for command specific help.
 
 Add -- to ignore the current context. / can be used when adding tasks to note
 any words after.
+
+To protect shell metacharacters, quote the entire add expression.
+  nib add "Check (a*b) +bug P1 project:website / Reproduce in staging"
 
 Available commands:
 
