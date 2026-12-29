@@ -8,6 +8,30 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestSingleArgumentAdd(t *testing.T) {
+	const note = "See  https://example.org/a +literal P2"
+	const summary = "Check (a*b) project:IT +vpn P1 / " + note
+	want := Query{
+		Cmd:      CMD_ADD,
+		Text:     "Check (a*b)",
+		Project:  "it",
+		Tags:     []string{"vpn"},
+		Priority: PRIORITY_HIGH,
+		Note:     note,
+	}
+	assert.Equal(t, want, ParseQuery("add", summary))
+
+	want.JSON = true
+	assert.Equal(t, want, ParseQuery("add", summary, "--json"))
+	assert.Equal(t, want, ParseQuery("--json", "ADD", summary))
+
+	// Quoting one field in a longer command still protects its contents.
+	assert.Equal(t, "Check +literal", ParseQuery("add", "Check +literal", "project:IT").Text)
+	const body = "Check +literal / note"
+	assert.Equal(t, body, ParseQuery("note", "abcd", body).Text)
+	assert.Equal(t, "Keep  spacing", ParseQuery("add", "Keep  spacing").Text)
+}
+
 func TestParseQuery(t *testing.T) {
 	type testCase struct {
 		input    []string

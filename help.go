@@ -27,6 +27,7 @@ Colour key:
 	case CMD_ADD:
 		helpStr = `Usage: nib add [template:<id>] [task summary] [--]
 Example: nib add Fix main web page 500 error +bug P1 project:website
+Example: nib add "Check (a*b) +bug P1 project:website / Reproduce in staging"
 
 Add a task, printing the ID used later to reference the task, as in
 "Added 1a2b3c4d: Fix main web page 500 error".
@@ -233,7 +234,7 @@ a user's .bashrc, .zshrc, fish.config, or nushell config.nu like so:
 
 Where [task summary] is text with tags/project/priority specified. Tags are
 specified with + (or - for filtering) eg: +work. The project is specified with
-a project:g prefix eg: project:nib -- no quotes. Priorities run from P3
+a project:g prefix eg: project:nib. Priorities run from P3
 (low), P2 (default) to P1 (high) and P0 (critical). Text can also be specified
 for a substring search of description and notes.
 
